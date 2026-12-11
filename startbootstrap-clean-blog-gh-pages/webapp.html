@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ski Trip Budget Planner | Gabriel Morris</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: system-ui, sans-serif;
+            color: #f4f8fc;
+            background: #101820;
+            line-height: 1.5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { margin: 0; }
+
+        main {
+            width: min(100% - 2rem, 68rem);
+            margin: 0 auto;
+            padding: 2rem 0 3rem;
+        }
+
+        a { color: #bce5ff; }
+
+        h1 {
+            font-size: clamp(2rem, 6vw, 3.75rem);
+            line-height: 1.1;
+            margin: 1rem 0 .5rem;
+        }
+
+        p { margin: .5rem 0 1rem; }
+
+        .trip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+            gap: 1rem;
+        }
+
+        .trip, .comparison {
+            padding: clamp(1rem, 4vw, 1.5rem);
+            border: 1px solid #516879;
+            border-radius: .75rem;
+            background: #1c2a38;
+        }
+
+        .trip { min-width: 0; }
+
+        h2 { margin: 0 0 .75rem; }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+            gap: .75rem;
+        }
+
+        label { display: block; }
+
+        label small {
+            display: block;
+            color: #c3d2df;
+        }
+
+        input, button {
+            font: inherit;
+            border-radius: .35rem;
+        }
+
+        input {
+            width: 100%;
+            margin-top: .25rem;
+            padding: .5rem;
+            background: #101820;
+            border: 1px solid #72899a;
+        }
+
+        input[aria-invalid="true"] { border-color: #ffb3a4; }
+
+        :focus-visible {
+            outline: 2px solid #bce5ff;
+            outline-offset: 3px;
+        }
+
+        button {
+            margin-bottom: 1rem;
+            padding: .55rem .9rem;
+            border: 1px solid #bce5ff;
+            color: #101820;
+            background: #bce5ff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        button:hover { background: #e1f4ff; }
+
+        .totals { margin: 1rem 0 0; }
+
+        .totals div {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: .25rem 1rem;
+            padding-block: .45rem;
+            border-top: 1px solid #516879;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .comparison { margin-top: 1rem; }
+
+        .comparison p { margin: 0; }
+
+        .error {
+            color: #ffb3a4;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <nav aria-label="Back to skiing">
+            <a href="Fromscratch.html">← Skiing the Cheddar</a>
+        </nav>
+        <h1>Ski Trip Budget Planner</h1>
+        <p>Enter costs in US dollars (USD). Leave any cost blank if it doesn’t apply.</p>
+        <noscript><p>Enable JavaScript to calculate and compare trip budgets.</p></noscript>
+        <button id="compare-button" type="button" aria-expanded="false" aria-controls="trip-b comparison" hidden>Compare Two Trips</button>
+
+        <div class="trip-grid">
+            <section class="trip" aria-labelledby="trip-a-heading" id="trip-a">
+                <h2 id="trip-a-heading">Trip A</h2>
+            </section>
+            <section class="trip" aria-labelledby="trip-b-heading" id="trip-b" hidden>
+                <h2 id="trip-b-heading">Trip B</h2>
+            </section>
+        </div>
+
+        <section class="comparison" id="comparison" aria-labelledby="comparison-heading" hidden>
+            <h2 id="comparison-heading">Budget comparison</h2>
+            <p id="comparison-result" role="status"></p>
+        </section>
+    </main>
+
+    <template id="trip-inputs">
+        <div class="fields">
+            <label>Resort <small>Optional</small><input name="resort" type="text" maxlength="80"></label>
+            <label>Skiers <small>People in your group</small><input name="skiers" type="number" min="1" step="1" value="1" required></label>
+            <label>Ski days <small>Days on the mountain</small><input name="days" type="number" min="1" step="1" value="1" required></label>
+            <label>Lift tickets <small>Per skier, per day</small><input name="tickets" type="number" min="0" step=".01" placeholder="0.00"></label>
+            <label>Rentals <small>Per skier, per day</small><input name="rentals" type="number" min="0" step=".01" placeholder="0.00"></label>
+            <label>Lodging <small>Entire stay, whole group</small><input name="lodging" type="number" min="0" step=".01" placeholder="0.00"></label>
+            <label>Travel <small>Round trip, whole group</small><input name="travel" type="number" min="0" step=".01" placeholder="0.00"></label>
+        </div>
+        <div role="status">
+            <p class="error" hidden>Use whole numbers of at least 1 for skiers and days. Costs must be zero or more, with up to two decimal places.</p>
+            <dl class="totals">
+                <div><dt>Total trip cost</dt><dd data-total></dd></div>
+                <div><dt>Cost per person</dt><dd data-per-person></dd></div>
+            </dl>
+        </div>
+    </template>
+
+    <script>
+        const tripTemplate = document.getElementById('trip-inputs');
+        const firstTrip = document.getElementById('trip-a');
+        const secondTrip = document.getElementById('trip-b');
+        const compareButton = document.getElementById('compare-button');
+        const comparison = document.getElementById('comparison');
+        const comparisonResult = document.getElementById('comparison-result');
+        const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+        function calculateTrip(card) {
+            const numbers = {};
+            let invalid = false;
+
+            for (const input of card.querySelectorAll('input[type="number"]')) {
+                const valid = input.validity.valid && Number.isFinite(Number(input.value));
+                input.setAttribute('aria-invalid', String(!valid));
+                invalid ||= !valid;
+                numbers[input.name] = input.value === '' ? 0 : input.valueAsNumber;
+            }
+
+            if (invalid) return null;
+
+            const { skiers, days, tickets, rentals, lodging, travel } = numbers;
+            const dailyCost = Math.round(tickets * 100) + Math.round(rentals * 100);
+            const total = skiers * days * dailyCost + Math.round(lodging * 100) + Math.round(travel * 100);
+            if (!Number.isSafeInteger(total)) return null;
+
+            return {
+                name: card.querySelector('[name="resort"]').value.trim() || card.querySelector('h2').textContent,
+                total,
+                perPerson: total / skiers
+            };
+        }
+
+        function showTrip(card, trip) {
+            card.querySelector('.error').hidden = Boolean(trip);
+            card.querySelector('[data-total]').textContent = trip ? currency.format(trip.total / 100) : '—';
+            card.querySelector('[data-per-person]').textContent = trip ? currency.format(trip.perPerson / 100) : '—';
+        }
+
+        function compareAmounts(first, second, key, unit) {
+            const difference = Math.round(first[key]) - Math.round(second[key]);
+            if (difference === 0) return `Both trips cost the same ${unit}.`;
+
+            const cheaper = difference < 0 ? first : second;
+            return `${cheaper.name} costs ${currency.format(Math.abs(difference) / 100)} less ${unit}.`;
+        }
+
+        function updateBudget() {
+            const first = calculateTrip(firstTrip);
+            showTrip(firstTrip, first);
+            if (secondTrip.hidden) return;
+
+            const second = calculateTrip(secondTrip);
+            showTrip(secondTrip, second);
+            comparisonResult.textContent = first && second
+                ? `${compareAmounts(first, second, 'total', 'overall')} ${compareAmounts(first, second, 'perPerson', 'per person')}`
+                : 'Check the entries in both trips to see the comparison.';
+        }
+
+        for (const card of [firstTrip, secondTrip]) {
+            card.append(tripTemplate.content.cloneNode(true));
+            card.addEventListener('input', updateBudget);
+        }
+
+        compareButton.addEventListener('click', () => {
+            const showComparison = secondTrip.hidden;
+            secondTrip.hidden = !showComparison;
+            comparison.hidden = !showComparison;
+            compareButton.setAttribute('aria-expanded', String(showComparison));
+            compareButton.textContent = showComparison ? 'Hide Trip B' : 'Compare Two Trips';
+            updateBudget();
+        });
+
+        updateBudget();
+        compareButton.hidden = false;
+    </script>
+</body>
+</html>
