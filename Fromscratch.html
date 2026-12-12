@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skiing the Cheddar | Gabriel Morris</title>
+    <link rel="stylesheet" href="css/Fromscratch.css">
+</head>
+<body>
+    <header id="top" class="page-header">
+        <div class="page-width">
+            <nav aria-label="Page navigation">
+                <a href="index.html">Portfolio</a>
+                <a href="#ski-film">Ski film</a>
+                <a href="#ski-prices">Ski prices</a>
+                <a href="webapp.html">Budget planner</a>
+            </nav>
+            <h1>Skiing the Cheddar</h1>
+        </div>
+    </header>
+    <main class="page-width">
+        <div class="photo-block">
+            <img src="assets/img/REDBULL%20Ski%20pic.avif" alt="Red Bull skiing photo">
+        </div>
+
+        <div class="content-block">
+            <h2>Plan Your Next Ski Getaway!</h2>
+            <ol>
+                <li>Pick your mountain and check the conditions.
+                    <ul>
+                        <li>Go Check out the sweet snow report and weather forecast.</li>
+                        <li>Check which Chairs/lifts and runs are open.</li>
+                    </ul>
+                </li>
+                <li>Pack your skis, boots, helmet, goggles, and layers.</li>
+                <li>Use the trail map to pick a few runs you want to ski. Creating your own sweet snow safari!</li>
+            </ol>
+        </div>
+
+        <div class="content-block" id="ski-film">
+            <h2>Check Out Markus Eder’s The Ultimate Run, This Could Be You!</h2>
+            <iframe
+                class="ski-video"
+                src="https://www.youtube-nocookie.com/embed/fbqHK8i-HdA"
+                title="Markus Eder’s The Ultimate Run"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media; picture-in-picture"
+                allowfullscreen
+            ></iframe>
+            <p><a href="https://www.youtube.com/watch?v=fbqHK8i-HdA">Watch on YouTube</a></p>
+        </div>
+
+        <div class="content-block" id="ski-prices">
+            <h2>Check the Average Ski Prices Around the World!</h2>
+            <p>Explore the dashboard to compare average prices across locations.</p>
+            <p><a href="https://public.tableau.com/shared/7C8FX7BDW">Open the dashboard on Tableau Public</a></p>
+            <div class="tableauPlaceholder" id="ski-prices-viz" style="position: relative">
+                <noscript><p>Enable JavaScript to interact with the dashboard here.</p></noscript>
+                <object class="tableauViz" aria-label="Interactive dashboard of average ski prices" style="display: none">
+                    <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                    <param name="embed_code_version" value="3">
+                    <param name="path" value="shared/7C8FX7BDW">
+                    <param name="toolbar" value="yes">
+                    <param name="static_image" value="https://public.tableau.com/static/images/7C/7C8FX7BDW/1.png">
+                    <param name="display_static_image" value="yes">
+                    <param name="display_spinner" value="yes">
+                    <param name="display_overlay" value="yes">
+                    <param name="language" value="en-US">
+                </object>
+            </div>
+        </div>
+        <div class="content-block">
+            <p>Found a mountain you’d like to ski? Estimate what you’ll spend on lift tickets, rentals, lodging, and travel, or compare two trips before you book.</p>
+            <a href="webapp.html">Open the Ski Trip Budget Planner →</a>
+        </div>
+        <a href="#top">Back to top</a>
+    </main>
+    <script>
+        const tableauContainer = document.getElementById('ski-prices-viz');
+        const tableauViz = tableauContainer.querySelector('.tableauViz');
+        tableauViz.style.width = '100%';
+        tableauViz.style.height = tableauContainer.offsetWidth > 500 ? '706px' : '3877px';
+
+        const tableauScript = document.createElement('script');
+        tableauScript.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+        tableauContainer.insertBefore(tableauScript, tableauViz);
+    </script>
+</body>
+</html>
