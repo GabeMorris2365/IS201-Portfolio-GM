@@ -1,0 +1,78 @@
+:root {
+  color-scheme: dark;
+  background-color: #101820;
+  color: #f4f8fc;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: #bce5ff;
+}
+
+.page-width {
+  width: min(100% - 2rem, 62rem);
+  margin-inline: auto;
+}
+
+.page-header {
+  padding-block: 1.25rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+h1 {
+  color: #ffcb96;
+  font-family: "Courier New", monospace;
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  margin-block: 1.25rem .25rem;
+  text-shadow:
+    0 0 3px #ffdfba,
+    0 0 9px #ff8900,
+    0 0 20px #ff6400,
+    0 0 36px #ff6400;
+}
+
+main {
+  padding-bottom: 3rem;
+}
+
+.photo-block {
+  overflow: hidden;
+  border-radius: .75rem;
+}
+
+.photo-block img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.content-block {
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border-radius: .75rem;
+  background-color: #1c2a38;
+}
+
+.content-block h2 {
+  margin-top: 0;
+}
+
+.ski-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
